@@ -4,7 +4,9 @@
       "Bash(npm install *)",
       "Bash(timeout 8 npm run dev)",
       "Bash(psql --version)",
-      "Bash(pg_ctl --version)"
+      "Bash(pg_ctl --version)",
+      "Bash(npm ls *)",
+      "Bash(npx prisma *)"
     ]
   }
 }
