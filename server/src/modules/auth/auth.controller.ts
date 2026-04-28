@@ -20,10 +20,15 @@ export const register = async (req: Request, res: Response) => {
     data: {
       email,
       password: hashedPassword,
+      role: "USER",
     },
   });
 
-  const token = generateToken(user.id);
+  const token = generateToken({
+    id: user.id,
+    email: user.email,
+    role: user.role,
+  });
 
   res.json({ user, token });
 };
@@ -45,7 +50,11 @@ export const login = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Invalid credentials" });
   }
 
-  const token = generateToken(user.id);
+  const token = generateToken({
+    id: user.id,
+    email: user.email,
+    role: user.role,
+  });
 
   res.json({ user, token });
 };
