@@ -4,22 +4,35 @@ import prisma from "../../prisma/client";
 
 export const getJobs = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id;
+    const userId = req.user!.id;
+    const status = req.query.status as string | undefined;
 
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
 
-    const jobs = await prisma.job.findMany({
-      where: {
-        userId,
-      },
-      orderBy: {
-        appliedDate: "desc",
+    const skip = (page - 1) * limit;
+
+    const [jobs, total] = await Promise.all([
+      prisma.job.findMany({
+        where: { userId, ...(status ? { status } : {}) },
+        orderBy: { appliedDate: "desc" },
+        skip,
+        take: limit,
+      }),
+
+      prisma.job.count({
+        where: { userId, ...(status ? { status } : {}) },
+      }),
+    ]);
+
+    res.json({
+      data: jobs,
+      meta: {
+        total,
+        page,
+        lastPage: Math.ceil(total / limit),
       },
     });
-
-    res.json(jobs);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });
@@ -118,6 +131,28 @@ export const updateJobStatus = async (req: Request, res: Response) => {
     res.json(updatedJob);
   } catch (error) {
     console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const getJobStats = async (req: Request, res: Response) => {
+  try {
+    const userId = req.user!.id;
+
+    const [total, applied, interview, offer] = await Promise.all([
+      prisma.job.count({ where: { userId } }),
+      prisma.job.count({ where: { userId, status: "Applied" } }),
+      prisma.job.count({ where: { userId, status: "Interview" } }),
+      prisma.job.count({ where: { userId, status: "Offer" } }),
+    ]);
+
+    res.json({
+      total,
+      applied,
+      interview,
+      offer,
+    });
+  } catch (error) {
     res.status(500).json({ message: "Server error" });
   }
 };
