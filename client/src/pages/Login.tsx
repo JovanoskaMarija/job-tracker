@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { api } from "../api/axios";
+import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -9,14 +12,8 @@ export default function LoginPage() {
   const [error, setError] = useState("");
 
   const validate = () => {
-    if (!email.includes("@")) {
-      return "Invalid email format";
-    }
-
-    if (password.length < 6) {
-      return "Password must be at least 6 characters";
-    }
-
+    if (!email.includes("@")) return "Invalid email format";
+    if (password.length < 6) return "Password must be at least 6 characters";
     return null;
   };
 
@@ -39,9 +36,9 @@ export default function LoginPage() {
 
       localStorage.setItem("token", res.data.token);
 
-      alert("Login successful");
+      navigate("/jobs");
     } catch (err: any) {
-      setError(err?.response?.data?.message || "Login failed. Try again.");
+      setError(err?.response?.data?.message || "Login failed");
     } finally {
       setLoading(false);
     }
