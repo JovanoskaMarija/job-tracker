@@ -15,3 +15,14 @@ export const deleteJob = async (id: string) => {
   const res = await api.delete(`/jobs/${id}`);
   return res.data;
 };
+
+export const updateJobStatus = async ({
+  id,
+  status,
+}: {
+  id: string;
+  status: string;
+}) => {
+  const res = await api.patch(`/jobs/${id}/status`, { status });
+  return res.data;
+};
