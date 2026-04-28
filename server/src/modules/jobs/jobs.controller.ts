@@ -46,3 +46,31 @@ export const createJob = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+export const deleteJob = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).userId;
+    const id = req.params.id;
+
+    if (!id || Array.isArray(id)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+
+    const job = await prisma.job.findUnique({
+      where: { id },
+    });
+
+    if (!job || job.userId !== userId) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+
+    await prisma.job.delete({
+      where: { id },
+    });
+
+    res.json({ message: "Job deleted" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
+  }
+};
