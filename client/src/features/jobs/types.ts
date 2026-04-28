@@ -14,3 +14,12 @@ export type CreateJobInput = {
   status?: string;
   notes?: string;
 };
+
+export type JobsResponse = {
+  data: Job[];
+  meta: {
+    total: number;
+    page: number;
+    lastPage: number;
+  };
+};

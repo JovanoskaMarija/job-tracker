@@ -1,8 +1,25 @@
 import { api } from "../../api/axios";
-import type { CreateJobInput, Job } from "./types";
+import type { CreateJobInput, Job, JobsResponse } from "./types";
 
-export const getJobs = async (): Promise<Job[]> => {
-  const res = await api.get("/jobs");
+export type GetJobsParams = {
+  page: number;
+  limit: number;
+  status?: string;
+};
+
+export const getJobs = async ({
+  page,
+  limit,
+  status,
+}: {
+  page: number;
+  limit: number;
+  status?: string;
+}): Promise<JobsResponse> => {
+  const res = await api.get("/jobs", {
+    params: { page, limit, status },
+  });
+
   return res.data;
 };
 
