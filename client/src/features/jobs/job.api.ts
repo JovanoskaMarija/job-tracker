@@ -5,19 +5,17 @@ export type GetJobsParams = {
   page: number;
   limit: number;
   status?: string;
+  search?: string;
 };
 
 export const getJobs = async ({
   page,
   limit,
   status,
-}: {
-  page: number;
-  limit: number;
-  status?: string;
-}): Promise<JobsResponse> => {
+  search,
+}: GetJobsParams): Promise<JobsResponse> => {
   const res = await api.get("/jobs", {
-    params: { page, limit, status },
+    params: { page, limit, status, search },
   });
 
   return res.data;

@@ -6,6 +6,7 @@ export const getJobs = async (req: Request, res: Response) => {
   try {
     const userId = req.user!.id;
     const status = req.query.status as string | undefined;
+    const search = req.query.search as string | undefined;
 
     const page = parseInt(req.query.page as string) || 1;
     const limit = parseInt(req.query.limit as string) || 10;
@@ -14,7 +15,18 @@ export const getJobs = async (req: Request, res: Response) => {
 
     const [jobs, total] = await Promise.all([
       prisma.job.findMany({
-        where: { userId, ...(status ? { status } : {}) },
+        where: {
+          userId,
+          ...(status ? { status } : {}),
+          ...(search
+            ? {
+                OR: [
+                  { title: { contains: search, mode: "insensitive" } },
+                  { company: { contains: search, mode: "insensitive" } },
+                ],
+              }
+            : {}),
+        },
         orderBy: { appliedDate: "desc" },
         skip,
         take: limit,
